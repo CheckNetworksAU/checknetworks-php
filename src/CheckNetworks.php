@@ -16,7 +16,8 @@ use InvalidArgumentException;
  *     $cn = CheckNetworks::create($clientId, $clientSecret, 'account:read');
  *     $ping = $cn->api(AuthenticationApi::class)->ping();
  *
- * Hand-written, as are AuthException, Middleware and TokenProvider; src/Api,
+ * Hand-written, as are AuthException, Middleware, TokenProvider, Webhook,
+ * WebhookEvent and WebhookException; src/Api,
  * src/Model and the other files beside this one are generated from the
  * OpenAPI document.
  */

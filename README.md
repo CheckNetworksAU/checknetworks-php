@@ -12,6 +12,8 @@ is there, and it adds what every integration needs:
   to keep one across your own retries.
 - **Waiting when asked.** A `429`, `503` or `409` with a `Retry-After` header
   is waited out and sent again, up to twice by default.
+- **Checking a webhook.** `Webhook::verify()` checks a delivery's signature
+  and returns the event, decoded. See [Receiving a webhook](#receiving-a-webhook).
 
 The client's version is the API document's version.
 
@@ -75,6 +77,52 @@ an `…Async` form. An error answer throws
 `getResponseObject()`. A refused token request throws
 `CheckNetworks\AuthException`. What a call returns is a class in
 `CheckNetworks\Model`.
+
+## Receiving a webhook
+
+`Webhook::verify()` checks a delivery's `X-CN-Signature` header against your
+endpoint's secret and returns the event, decoded. Pass the raw body, exactly
+the bytes received, before any framework parses it.
+
+```php
+use CheckNetworks\Webhook;
+use CheckNetworks\WebhookException;
+
+try {
+    $event = Webhook::verify(
+        file_get_contents('php://input'),
+        $_SERVER['HTTP_X_CN_SIGNATURE'] ?? null,
+        getenv('CN_WEBHOOK_SECRET'), // whsec_…, shown once when you add the endpoint
+    );
+} catch (WebhookException $e) {
+    error_log('Refused a webhook: '.$e->reason);
+    http_response_code(400);
+    exit;
+}
+
+// Store it or queue it, answer 2xx, then act on it.
+echo $event->eventId, ' ', $event->eventType, "\n";
+$data = $event->data; // the event's own fields, as an array
+```
+
+Answering `400` to a delivery you refuse is right, and it has a cost: Check
+Networks does not retry a `4xx`, and it counts toward turning the endpoint
+off. If your receiver refuses deliveries that are ours, check its secret and
+its clock: a clock more than 5 minutes out refuses every one.
+
+It accepts the delivery when any `v1` in the header matches, so it keeps
+working while a rotated secret overlaps the new one. It refuses a `t` more
+than 300 seconds from now; pass `tolerance:` in seconds to change that.
+`$event` has `eventId`, `eventType`, `occurredAt`, `data`, `sequence`,
+`apiVersion`, `livemode`, `test`, `accountId` and `resourceUrl`, and
+`envelope` is the whole body as an array.
+
+A refusal throws `CheckNetworks\WebhookException`. Its code is one of
+`WebhookException::MALFORMED_HEADER`, `NO_MATCHING_SIGNATURE`,
+`STALE_TIMESTAMP` or `INVALID_BODY` (signed, but not a JSON event), and
+`$e->reason` names it for your log. The message never holds the secret or a
+signature. See
+[Receiving Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/).
 
 ## Options
 
