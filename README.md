@@ -27,7 +27,7 @@ Until the API's launch the client is a pre-release, which Composer installs
 only when asked: `composer require checknetworks/checknetworks-php:^2.0@RC`. The API's
 `2.0.0-pre.3` is Composer's `2.0.0-RC3`.
 
-PHP 8.1 or later, with the curl, json and mbstring extensions. It uses Guzzle 7.
+PHP 8.2 or later, with the curl, json and mbstring extensions. It uses Guzzle 7.
 
 ## Get a key
 
