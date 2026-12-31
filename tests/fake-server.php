@@ -60,6 +60,7 @@ if ($method === 'GET' && $path === '/v2/ping') {
         'ipAllowlistActive' => false,
         'environment' => 'sandbox',
         'tokenExpiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 3600),
+        'build' => ['version' => '0.9.60', 'committedAt' => '2026-12-28T03:00:20Z'],
     ]]);
 
     return;
